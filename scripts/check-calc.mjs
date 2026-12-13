@@ -75,11 +75,15 @@ assert(
   earlyPayments.filter((item) => item.date === '2026-11-13').reduce((sum, item) => sum + item.amount, 0) === 150_000,
   'November 13 extras must total 150000',
 )
+assert(
+  earlyPayments.filter((item) => item.date === '2026-12-13').reduce((sum, item) => sum + item.amount, 0) === 122_800,
+  'December 13 extras must total 122800',
+)
 
 const live = calculateMortgage(seeded)
 assert(live, 'seeded mortgage must calculate')
-assert(live.paid.remaining === 1_916_770.1, `remaining after 13.11.2026, got ${live.paid.remaining}`)
-assert(live.paid.spent === 1_276_044, `already paid after 13.11.2026, got ${live.paid.spent}`)
+assert(live.paid.remaining === 1_775_016.5, `remaining after 13.12.2026, got ${live.paid.remaining}`)
+assert(live.paid.spent === 1_444_667, `already paid after 13.12.2026, got ${live.paid.spent}`)
 assert(
   live.extra.rows.find((row) => row.date === '2026-11-12')?.extra === 46_674,
   'schedule must include the 12.11 extra',
@@ -88,6 +92,11 @@ assert(
   live.extra.rows.find((row) => row.date === '2026-11-13')?.extra === 150_000,
   'schedule must include the 13.11 extras',
 )
+assert(
+  live.extra.rows.find((row) => row.date === '2026-12-13')?.extra === 122_800,
+  'schedule must include the 13.12 extras',
+)
+assert(live.extra.payment === 45_823, `regular payment after 13.12.2026, got ${live.extra.payment}`)
 
 console.log('term months', withTerm.extra.months, 'savings', withTerm.savings)
 console.log('new payment', withPayment.extra.payment)
