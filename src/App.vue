@@ -50,6 +50,7 @@ const result = computed(() =>
           v-if="result"
           :base-rows="result.base.rows"
           :extra-rows="result.extra.rows"
+          :forecast-rows="result.forecast?.rows"
           :principal="result.principal"
         />
         <p v-else class="panel hint">Введите сумму кредита и срок, чтобы увидеть расчёт.</p>

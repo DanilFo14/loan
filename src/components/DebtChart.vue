@@ -5,6 +5,7 @@ import { formatMoney, formatThousands } from '../lib/format.js'
 const props = defineProps({
   baseRows: { type: Array, default: () => [] },
   extraRows: { type: Array, default: () => [] },
+  forecastRows: { type: Array, default: () => [] },
   principal: { type: Number, default: 0 },
 })
 
@@ -24,12 +25,23 @@ const series = computed(() => {
     month: row.month,
     remaining: row.remaining,
   }))]
-  return { base, extra }
+  const forecast = (props.forecastRows || []).map((row) => ({
+    month: row.month,
+    remaining: row.remaining,
+  }))
+  return { base, extra, forecast }
 })
 
 const maxMonth = computed(() =>
-  Math.max(series.value.base.at(-1)?.month || 1, series.value.extra.at(-1)?.month || 1, 1),
+  Math.max(
+    series.value.base.at(-1)?.month || 1,
+    series.value.extra.at(-1)?.month || 1,
+    series.value.forecast.at(-1)?.month || 1,
+    1,
+  ),
 )
+
+const showForecast = computed(() => series.value.forecast.length > 1)
 
 const maxY = computed(() => Math.max(props.principal, 1))
 
@@ -73,6 +85,8 @@ function onMove(event) {
   const month = Math.round(ratio * maxMonth.value)
   const lastBase = series.value.base.at(-1)
   const lastExtra = series.value.extra.at(-1)
+  const lastForecast = series.value.forecast.at(-1)
+  const firstForecast = series.value.forecast[0]
   const base =
     month > (lastBase?.month ?? 0)
       ? { remaining: 0 }
@@ -81,11 +95,22 @@ function onMove(event) {
     month > (lastExtra?.month ?? 0)
       ? { remaining: 0 }
       : series.value.extra.find((row) => row.month === month) || nearest(series.value.extra, month)
+  let forecast = null
+  if (showForecast.value) {
+    if (month < (firstForecast?.month ?? 0)) forecast = extra
+    else if (month > (lastForecast?.month ?? 0)) forecast = { remaining: 0 }
+    else {
+      forecast =
+        series.value.forecast.find((row) => row.month === month) ||
+        nearest(series.value.forecast, month)
+    }
+  }
   hover.value = {
     month,
     x: x(month),
     base: base?.remaining ?? 0,
     extra: extra?.remaining ?? 0,
+    forecast: forecast?.remaining,
   }
 }
 
@@ -106,6 +131,7 @@ function nearest(rows, month) {
       <ul class="legend">
         <li><i class="dot navy" />Без досрочек</li>
         <li><i class="dot moss" />С досрочками</li>
+        <li v-if="showForecast"><i class="dot brick" />Медиана досрочки</li>
       </ul>
     </header>
 
@@ -150,11 +176,24 @@ function nearest(rows, month) {
 
         <polyline class="line navy" fill="none" :points="toPoints(series.base)" />
         <polyline class="line moss" fill="none" :points="toPoints(series.extra)" />
+        <polyline
+          v-if="showForecast"
+          class="line brick"
+          fill="none"
+          :points="toPoints(series.forecast)"
+        />
 
         <g v-if="hover">
           <line :x1="hover.x" :x2="hover.x" :y1="P.top" :y2="H - P.bottom" class="hover-line" />
           <circle :cx="hover.x" :cy="y(hover.base)" r="4" class="navy-fill" />
           <circle :cx="hover.x" :cy="y(hover.extra)" r="4" class="moss-fill" />
+          <circle
+            v-if="showForecast && hover.forecast != null"
+            :cx="hover.x"
+            :cy="y(hover.forecast)"
+            r="4"
+            class="brick-fill"
+          />
         </g>
       </svg>
 
@@ -162,6 +201,9 @@ function nearest(rows, month) {
         <p>Месяц {{ hover.month }}</p>
         <p>База: {{ formatMoney(hover.base, { integer: true }) }}</p>
         <p>С досрочками: {{ formatMoney(hover.extra, { integer: true }) }}</p>
+        <p v-if="showForecast && hover.forecast != null">
+          Медиана: {{ formatMoney(hover.forecast, { integer: true }) }}
+        </p>
       </div>
     </div>
   </section>

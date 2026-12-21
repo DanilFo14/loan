@@ -533,6 +533,12 @@ body {
   fill: var(--color-moss);
 }
 
+.dot.brick,
+.brick-fill {
+  background: var(--color-brick);
+  fill: var(--color-brick);
+}
+
 .month-grid {
   display: grid;
   gap: 4px;
@@ -664,6 +670,11 @@ body {
 
 .line.moss {
   stroke: var(--color-moss);
+}
+
+.line.brick {
+  stroke: var(--color-brick);
+  stroke-dasharray: 7 5;
 }
 
 .hover-line {

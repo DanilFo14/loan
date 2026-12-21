@@ -369,7 +369,13 @@ function median(values) {
   return round2((sorted[mid - 1] + sorted[mid]) / 2)
 }
 
-function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate }) {
+function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate, startMonth }) {
+  const start = {
+    month: startMonth,
+    date: lastPaidDate,
+    remaining,
+  }
+
   if (remaining <= EPS) {
     return {
       possible: true,
@@ -377,6 +383,7 @@ function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate })
       extraMonths: 0,
       endDate: lastPaidDate,
       medianExtra,
+      rows: [{ ...start, remaining: 0 }],
     }
   }
 
@@ -388,25 +395,27 @@ function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate })
       extraMonths: Number.POSITIVE_INFINITY,
       endDate: null,
       medianExtra,
+      rows: [start],
     }
   }
 
   let left = remaining
   let months = 0
   let date = lastPaidDate
+  const rows = [start]
 
   while (left > EPS && months < MAX_MONTHS) {
     months += 1
     date = addMonths(lastPaidDate, months)
     const interest = round2(left * r)
 
-    let regular = payment
     if (left + interest <= payment + EPS) {
       left = 0
+      rows.push({ month: startMonth + months, date, remaining: 0 })
       break
     }
 
-    let principalPart = round2(regular - interest)
+    let principalPart = round2(payment - interest)
     if (principalPart > left) {
       principalPart = left
     }
@@ -417,6 +426,7 @@ function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate })
       left = round2(left - extra)
     }
     if (left < 0 || left <= EPS) left = 0
+    rows.push({ month: startMonth + months, date, remaining: left })
   }
 
   return {
@@ -425,6 +435,7 @@ function forecastPayoff({ remaining, rate, payment, medianExtra, lastPaidDate })
     extraMonths: months,
     endDate: date,
     medianExtra,
+    rows,
   }
 }
 
@@ -452,6 +463,7 @@ function buildForecast(rows, rate, today) {
       payment,
       medianExtra,
       lastPaidDate: last.date,
+      startMonth: last.month,
     }),
   }
 }
