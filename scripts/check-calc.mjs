@@ -97,6 +97,14 @@ assert(
   'schedule must include the 13.12 extras',
 )
 assert(live.extra.payment === 45_823, `regular payment after 13.12.2026, got ${live.extra.payment}`)
+assert(live.forecast?.possible, 'median forecast must be possible')
+assert(Array.isArray(live.forecast.rows) && live.forecast.rows.length > 1, 'forecast must have a path')
+assert(live.forecast.rows[0].remaining === live.paid.remaining, 'forecast must start from current remaining')
+assert(live.forecast.rows.at(-1).remaining === 0, 'median forecast must pay off')
+assert(
+  live.forecast.rows.length === live.forecast.extraMonths + 1,
+  `forecast rows ${live.forecast.rows.length} vs extraMonths ${live.forecast.extraMonths}`,
+)
 
 console.log('term months', withTerm.extra.months, 'savings', withTerm.savings)
 console.log('new payment', withPayment.extra.payment)
