@@ -79,11 +79,15 @@ assert(
   earlyPayments.filter((item) => item.date === '2026-12-13').reduce((sum, item) => sum + item.amount, 0) === 122_800,
   'December 13 extras must total 122800',
 )
+assert(
+  earlyPayments.filter((item) => item.date === '2026-12-30').reduce((sum, item) => sum + item.amount, 0) === 745_000,
+  'December 30 extras must total 745000',
+)
 
 const live = calculateMortgage(seeded)
 assert(live, 'seeded mortgage must calculate')
-assert(live.paid.remaining === 1_775_016.5, `remaining after 13.12.2026, got ${live.paid.remaining}`)
-assert(live.paid.spent === 1_444_667, `already paid after 13.12.2026, got ${live.paid.spent}`)
+assert(live.paid.remaining === 1_044_111.99, `remaining after 13.01.2027, got ${live.paid.remaining}`)
+assert(live.paid.spent === 2_189_667, `already paid after 13.01.2027, got ${live.paid.spent}`)
 assert(
   live.extra.rows.find((row) => row.date === '2026-11-12')?.extra === 46_674,
   'schedule must include the 12.11 extra',
@@ -96,7 +100,20 @@ assert(
   live.extra.rows.find((row) => row.date === '2026-12-13')?.extra === 122_800,
   'schedule must include the 13.12 extras',
 )
-assert(live.extra.payment === 45_823, `regular payment after 13.12.2026, got ${live.extra.payment}`)
+assert(
+  live.extra.rows.find((row) => row.date === '2026-12-30')?.extra === 745_000,
+  'schedule must include the 30.12 extras',
+)
+assert(
+  (live.extra.rows.find((row) => row.date === '2027-01-13')?.regular || 0) === 0,
+  '13 January must already be paid from the 30 December extras',
+)
+assert(
+  live.extra.rows.find((row) => row.date === '2027-02-13')?.regular === 45_823,
+  '13 February must keep the 45823 installment',
+)
+assert(live.extra.payment === 45_823, `regular payment after 13.01.2027, got ${live.extra.payment}`)
+assert(live.extra.endDate === '2029-05-13', `end date after 13.01.2027, got ${live.extra.endDate}`)
 assert(live.forecast?.possible, 'median forecast must be possible')
 assert(Array.isArray(live.forecast.rows) && live.forecast.rows.length > 1, 'forecast must have a path')
 assert(live.forecast.rows[0].remaining === live.paid.remaining, 'forecast must start from current remaining')

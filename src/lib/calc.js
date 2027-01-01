@@ -239,26 +239,26 @@ function buildSchedule({ amount, rate, startDate, extras, plannedMonths, useBank
 
     if (scheduled <= EPS) {
       const sameDay = takeExtrasOn(date, month)
-      if (sameDay.extraTotal <= EPS) continue
+      if (sameDay.extraTotal > EPS) {
+        if (remaining < 0) remaining = 0
+        if (remaining <= EPS) remaining = 0
 
-      if (remaining < 0) remaining = 0
-      if (remaining <= EPS) remaining = 0
-
-      rows.push({
-        month,
-        date,
-        payment: sameDay.extraTotal,
-        regular: 0,
-        extra: sameDay.extraTotal,
-        principal: round2(sameDay.extraTotal - sameDay.extraInterest),
-        interest: sameDay.extraInterest,
-        remaining,
-        hasExtra: true,
-        extraTypes: [...sameDay.extraTypes],
-        paymentAfter: payment,
-      })
-      totalPaid = round2(totalPaid + sameDay.extraTotal)
-      totalInterest = round2(totalInterest + sameDay.extraInterest)
+        rows.push({
+          month,
+          date,
+          payment: sameDay.extraTotal,
+          regular: 0,
+          extra: sameDay.extraTotal,
+          principal: round2(sameDay.extraTotal - sameDay.extraInterest),
+          interest: sameDay.extraInterest,
+          remaining,
+          hasExtra: true,
+          extraTypes: [...sameDay.extraTypes],
+          paymentAfter: payment,
+        })
+        totalPaid = round2(totalPaid + sameDay.extraTotal)
+        totalInterest = round2(totalInterest + sameDay.extraInterest)
+      }
     } else {
       const interest = round2(accrued)
       let regular = scheduled

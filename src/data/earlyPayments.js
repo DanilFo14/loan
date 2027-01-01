@@ -31,13 +31,17 @@ export const earlyPayments = [
   { date: '2026-12-13', amount: 35_000, type: 'term' },
   { date: '2026-12-13', amount: 57_800, type: 'term' },
   { date: '2026-12-13', amount: 30_000, type: 'term' },
+  // 390 000: проценты 13 971,50 + основной долг 375 904,51. 355 000 — уменьшение срока.
+  // 13.01.2027 банк уже считает оплаченным в счёт этих денег.
+  { date: '2026-12-30', amount: 390_000, type: 'term' },
+  { date: '2026-12-30', amount: 355_000, type: 'term' },
 ]
 
-/** Выписка банка: обязательный платёж, уже выплаченное и остаток после 13.12.2026. */
+/** Выписка банка: обязательный платёж, уже выплаченное и остаток после 13.01.2027. */
 export const bankSnapshot = {
   startDate: '2026-05-13',
-  asOf: '2026-12-13',
-  remaining: 1_775_016.5,
+  asOf: '2027-01-13',
+  remaining: 1_044_111.99,
   regularPayment: 45_823,
   firstRegularDate: '2026-06-13',
   regularOverrides: {
@@ -47,13 +51,14 @@ export const bankSnapshot = {
     '2026-09-13': 46_674,
     '2026-10-13': 0,
     '2026-11-13': 0,
+    '2027-01-13': 0,
   },
-  alreadyPaid: 1_444_667,
-  remainingToPay: 2_584_101.55,
-  totalToPay: 4_028_768.55,
-  remainingPayments: 57,
-  lastPayment: 18_013.55,
-  lastPaymentDate: '2031-09-13',
+  alreadyPaid: 2_189_667,
+  remainingToPay: 1_268_054.79,
+  totalToPay: 3_457_721.79,
+  remainingPayments: 28,
+  lastPayment: 30_833.79,
+  lastPaymentDate: '2029-05-13',
 }
 
 export function seededExtras() {
